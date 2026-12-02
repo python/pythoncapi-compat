@@ -3171,6 +3171,82 @@ PyDict_AsFrozenDictAndClear(PyObject *dict)
 #endif
 
 
+#if (PY_VERSION_HEX < _Py_PACK_FULL_VERSION(3, 16, 0, 0xA, 3) \
+     || (defined(Py_LIMITED_API) && Py_LIMITED_API+0 < _Py_PACK_VERSION(3, 16)))
+
+typedef struct PyListBuilder PyListBuilder;
+
+static inline PyListBuilder* PyListBuilder_Create(Py_ssize_t size)
+{
+    // Python 3.16+ PyListBuilder doesn't track the list in the GC
+    PyObject *list = PyList_New(size);
+    return (PyListBuilder*)list;
+}
+
+static inline PyObject*
+PyListBuilder_Finish(PyListBuilder *builder)
+{
+    // Python 3.16+ PyListBuilder shrinks the list if needed
+    PyObject *list = (PyObject*)builder;
+    return list;
+}
+
+static inline void
+PyListBuilder_Discard(PyListBuilder *builder)
+{
+    PyObject *list = (PyObject*)builder;
+    Py_XDECREF(list);
+}
+
+static inline int
+PyListBuilder_Append(PyListBuilder *builder, PyObject *item)
+{
+    PyObject *list = (PyObject*)builder;
+    return PyList_Append(list, item);
+}
+
+static inline int
+PyListBuilder_AppendSteal(PyListBuilder *builder, PyObject *item)
+{
+    int res = PyListBuilder_Append(builder, item);
+    Py_DECREF(item);
+    return res;
+}
+
+static inline int
+PyListBuilder_Extend(PyListBuilder *builder, PyObject *iterable)
+{
+    PyObject *list = (PyObject*)builder;
+    return PyList_Extend(list, iterable);
+}
+
+static inline int
+PyListBuilder_ExtendArray(PyListBuilder *builder,
+                          PyObject *const *items, Py_ssize_t nitem)
+{
+    PyObject *tuple = PyTuple_FromArray(items, nitem);
+    if (tuple == NULL) {
+        return -1;
+    }
+
+    int res = PyListBuilder_Extend(builder, tuple);
+    Py_DECREF(tuple);
+    return res;
+}
+
+static inline int
+PyListBuilder_ExtendArraySteal(PyListBuilder *builder,
+                               PyObject *const *items, Py_ssize_t nitem)
+{
+    int res = PyListBuilder_ExtendArray(builder, items, nitem);
+    for (Py_ssize_t i = 0; i < nitem; i++) {
+        Py_DECREF(items[i]);
+    }
+    return res;
+}
+#endif
+
+
 #ifdef __cplusplus
 }
 #endif

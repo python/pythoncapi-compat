@@ -1,6 +1,17 @@
 Changelog
 =========
 
+* 2026-12-02: Add ``PyListBuilder`` API:
+
+  * ``PyListBuilder_Create()``
+  * ``PyListBuilder_Finish()``
+  * ``PyListBuilder_Discard()``
+  * ``PyListBuilder_Append()``
+  * ``PyListBuilder_AppendSteal()``
+  * ``PyListBuilder_Extend()``
+  * ``PyListBuilder_ExtendArray()``
+  * ``PyListBuilder_ExtendArraySteal()``
+
 * 2026-11-14: Add ``PyDict_AsFrozenDictAndClear()`` function.
 * 2026-11-04: Add ``Py_SETREF()`` and ``Py_XSETREF()`` to the limited C API
   older than Python 3.16.
