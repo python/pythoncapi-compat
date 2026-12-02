@@ -2713,6 +2713,80 @@ test_eval(PyObject *Py_UNUSED(module), PyObject *Py_UNUSED(args))
 }
 
 
+static PyObject *
+test_list_builder(PyObject *Py_UNUSED(module), PyObject *Py_UNUSED(args))
+{
+    PyObject *obj;
+    PyObject *str;
+
+    PyListBuilder *builder = PyListBuilder_Create(0);
+    if (builder == NULL) {
+        return NULL;
+    }
+
+    obj = create_string("Append");
+    assert(PyListBuilder_Append(builder, obj) == 0);
+    Py_DECREF(obj);
+
+    obj = create_string("AppendSteal");
+    assert(PyListBuilder_AppendSteal(builder, Py_NewRef(obj)) == 0);
+    Py_DECREF(obj);
+
+    str = create_string("Extend");
+    obj = PyTuple_Pack(1, str);
+    assert(obj != NULL);
+    assert(PyListBuilder_Extend(builder, obj) == 0);
+    Py_DECREF(str);
+    Py_DECREF(obj);
+
+    obj = create_string("ExtendArray");
+    PyObject* array[] = {obj};
+    assert(PyListBuilder_ExtendArray(builder, array, Py_ARRAY_LENGTH(array)) == 0);
+    Py_DECREF(obj);
+
+    obj = create_string("ExtendArraySteal");
+    PyObject* array2[] = {Py_NewRef(obj)};
+    assert(PyListBuilder_ExtendArraySteal(builder, array2, Py_ARRAY_LENGTH(array2)) == 0);
+    Py_DECREF(obj);
+
+#define check_str(list, index, str) \
+    do { \
+        obj = PyList_GetItem((list), (index)); \
+        assert(obj != NULL); \
+        assert(PyUnicode_CheckExact(obj)); \
+        assert(PyUnicode_EqualToUTF8(obj, (str))); \
+    } while (0)
+
+    PyObject *list = PyListBuilder_Finish(builder);
+    assert(list != NULL);
+    assert(PyList_CheckExact(list));
+    assert(PyList_Size(list) == 5);
+    check_str(list, 0, "Append");
+    check_str(list, 1, "AppendSteal");
+    check_str(list, 2, "Extend");
+    check_str(list, 3, "ExtendArray");
+    check_str(list, 4, "ExtendArraySteal");
+    Py_DECREF(list);
+
+#undef check_str
+
+    // Test PyListBuidler_Discard()
+    builder = PyListBuilder_Create(0);
+    if (builder == NULL) {
+        return NULL;
+    }
+
+    obj = create_string("Append");
+    assert(PyListBuilder_Append(builder, obj) == 0);
+    Py_DECREF(obj);
+
+    PyListBuilder_Discard(builder);
+    PyListBuilder_Discard(NULL);
+
+    Py_RETURN_NONE;
+}
+
+
 static struct PyMethodDef methods[] = {
     {"test_object", test_object, METH_NOARGS, _Py_NULL},
     {"test_py_is", test_py_is, METH_NOARGS, _Py_NULL},
@@ -2789,6 +2863,7 @@ static struct PyMethodDef methods[] = {
 #endif
     {"test_type", test_type, METH_NOARGS, _Py_NULL},
     {"test_eval", test_eval, METH_NOARGS, _Py_NULL},
+    {"test_list_builder", test_list_builder, METH_NOARGS, _Py_NULL},
     {_Py_NULL, _Py_NULL, 0, _Py_NULL}
 };
 

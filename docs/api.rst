@@ -28,7 +28,39 @@ Python 3.16
 
 .. c:function:: PyObject* PyDict_AsFrozenDictAndClear(PyObject *dict)
 
-   See `PyDict_AsFrozenDictAndClear() documentation  <https://docs.python.org/dev/c-api/dict.html#c.PyDict_AsFrozenDictAndClear>`__.
+   See `PyDict_AsFrozenDictAndClear() documentation <https://docs.python.org/dev/c-api/dict.html#c.PyDict_AsFrozenDictAndClear>`__.
+
+.. c:function:: PyListBuilder* PyListBuilder_Create(Py_ssize_t size)
+
+   See `PyListBuilder_Create() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_Create>`__.
+
+.. c:function:: PyObject* PyListBuilder_Finish(PyListBuilder *builder)
+
+   See `PyListBuilder_Finish() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_Finish>`__.
+
+.. c:function:: void PyListBuilder_Discard(PyListBuilder *builder)
+
+   See `PyListBuilder_Discard() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_Discard>`__.
+
+.. c:function:: int PyListBuilder_Append(PyListBuilder *builder, PyObject *item)
+
+   See `PyListBuilder_Append() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_Append>`__.
+
+.. c:function:: int PyListBuilder_AppendSteal(PyListBuilder *builder, PyObject *item)
+
+   See `PyListBuilder_AppendSteal() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_AppendSteal>`__.
+
+.. c:function:: int PyListBuilder_Extend(PyListBuilder *builder, PyObject *iterable)
+
+   See `PyListBuilder_Extend() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_Extend>`__.
+
+.. c:function:: int PyListBuilder_ExtendArray(PyListBuilder *builder, PyObject *const *items, Py_ssize_t nitem)
+
+   See `PyListBuilder_ExtendArray() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_ExtendArray>`__.
+
+.. c:function:: int PyListBuilder_ExtendArraySteal(PyListBuilder *builder, PyObject *const *items, Py_ssize_t nitem)
+
+   See `PyListBuilder_ExtendArraySteal() documentation <https://docs.python.org/dev/c-api/list.html#c.PyListBuilder_ExtendArraySteal>`__.
 
 
 Python 3.15
